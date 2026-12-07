@@ -79,8 +79,8 @@ android {
         applicationId = "com.lcdcode.moodcairns"
         minSdk = 29
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.3.0"
+        versionCode = 14
+        versionName = "1.3.1"
         buildConfigField("String", "THIRD_PARTY_NOTICES_ASSET", "\"$THIRD_PARTY_NOTICES_ASSET\"")
         // Package only the languages the app ships. Library resources for other locales
         // are stripped.
@@ -390,5 +390,14 @@ androidComponents {
                 dependsOn(verifyTask, verifyNoticesTask)
             }
         }
+    }
+}
+
+// AGP's baseline profile output (assets/dexopt/baseline.prof[m]) is non-deterministic
+// (https://issuetracker.google.com/issues/231837768), which intermittently breaks F-Droid
+// reproducible builds. Disable profile generation so the APK omits those files.
+tasks.whenTaskAdded {
+    if (name.contains("ArtProfile")) {
+        enabled = false
     }
 }
