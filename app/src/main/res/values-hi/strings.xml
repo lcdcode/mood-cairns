@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Hindi, polite "आप". DRAFT pending native-speaker review.
+    Hindi, polite "आप". DRAFT pending native-speaker review, including the strings added
+    when this branch was synced with main (journal, configuration export, tag categories,
+    hourly charts, biometric re-enrollment, screenshots, licenses).
     - Verbs in Hindi agree with the subject's gender, and neither the user's nor the
       author's gender is known, so sentences are built to avoid gendered verb forms
       (e.g. "आज आपका मूड कैसा है?" agrees with मूड, not the user; passives elsewhere).
-    - Familiar loanwords are used for technical terms (एंट्री, स्केल, टैग, बैकअप, पिन).
+    - Familiar loanwords are used for technical terms (एंट्री, स्केल, टैग, बैकअप, पिन, जर्नल,
+      कॉन्फ़िगरेशन).
     - Plurals: Hindi's "one" category covers both 0 and 1. Where the noun does not
       inflect (एंट्री, अंक, दिन, सेकंड) both forms are the same.
     Source: values/strings.xml.
@@ -32,7 +35,11 @@
     <string name="common_continue">जारी रखें</string>
     <string name="common_deleting">हटाया जा रहा है…</string>
     <string name="common_name_label">नाम</string>
+    <string name="common_tags_label">टैग</string>
     <string name="common_reorder">क्रम बदलें</string>
+    <string name="common_done">हो गया</string>
+    <string name="common_move_up">ऊपर ले जाएँ</string>
+    <string name="common_move_down">नीचे ले जाएँ</string>
     <string name="common_list_separator">" · "</string>
     <string name="common_date_range">%1$s – %2$s</string>
     <string name="common_range_dash">%1$s–%2$s</string>
@@ -70,6 +77,7 @@
     <string name="seed_scale_stress">तनाव</string>
     <string name="seed_scale_boredom">बोरियत</string>
     <string name="seed_scale_pain">दर्द</string>
+    <string name="seed_scale_sleep">नींद</string>
     <string name="seed_tag_home">घर</string>
     <string name="seed_tag_work">काम</string>
     <string name="seed_tag_school">स्कूल</string>
@@ -118,18 +126,46 @@
 
     <!-- Home screen -->
     <string name="home_tagline">अपना मूड दर्ज करें, पूरी निजता के साथ।</string>
-    <string name="home_log_entry">नई एंट्री</string>
-    <string name="home_history">इतिहास देखें</string>
+    <string name="home_log_mood">मूड दर्ज करें</string>
+    <string name="home_mood_history">मूड इतिहास</string>
+    <string name="home_open_journal">जर्नल खोलें</string>
     <string name="home_charts">चार्ट</string>
     <string name="home_backup">बैकअप और इंपोर्ट</string>
     <string name="home_scales">स्केल प्रबंधित करें</string>
     <string name="home_tags">टैग प्रबंधित करें</string>
     <string name="home_settings">सेटिंग्स</string>
     <string name="home_about">ऐप के बारे में</string>
+    <string name="home_backup_reminder_title">बैकअप लेने के लिए एक दोस्ताना रिमाइंडर</string>
+    <string name="home_backup_reminder_body">बैकअप इस फ़ोन पर Documents/MoodCairns में सेव होते हैं। उन्हें किसी और जगह भी कॉपी करें, ताकि फ़ोन खो जाने पर भी वे बचे रहें। “बैकअप और इंपोर्ट” खोलने के लिए टैप करें।</string>
+    <string name="home_backup_reminder_dismiss">खारिज करें</string>
+
+    <!-- Journal editor -->
+    <string name="journal_placeholder">अपने दिन के बारे में लिखें…</string>
+    <string name="journal_empty_read">इस दिन के लिए अभी कुछ नहीं लिखा गया है।</string>
+    <string name="journal_load_failed">यह जर्नल पेज खोला नहीं जा सका।</string>
+    <string name="journal_show_read">पढ़ने वाला व्यू</string>
+    <string name="journal_show_edit">संपादित करें</string>
+    <string name="journal_format_bold">बोल्ड</string>
+    <string name="journal_format_italic">इटैलिक</string>
+    <string name="journal_format_heading">हेडिंग</string>
+    <string name="journal_format_bullet_list">बुलेट सूची</string>
+    <string name="journal_format_numbered_list">क्रमांकित सूची</string>
+    <string name="journal_format_quote">उद्धरण</string>
+    <string name="journal_format_code">कोड</string>
+    <string name="journal_format_checklist">चेकलिस्ट</string>
+    <string name="journal_format_table">टेबल डालें</string>
+    <string name="journal_table_column">कॉलम %1$d</string>
+
+    <!-- Journal history -->
+    <string name="journal_history_title">जर्नल इतिहास</string>
+    <string name="journal_history_search_hint">जर्नल में खोजें…</string>
+    <string name="journal_history_empty">अभी तक कोई जर्नल पेज नहीं है।</string>
+    <string name="journal_history_no_matches">कोई पेज आपकी खोज से मेल नहीं खाता।</string>
 
     <!-- Entry screen -->
     <string name="entry_title_new">आज आपका मूड कैसा है?</string>
     <string name="entry_title_edit">एंट्री संपादित करें</string>
+    <string name="entry_save_open_journal">सेव करें और जर्नल खोलें</string>
     <string name="entry_no_scales">कोई स्केल सेट नहीं है। “स्केल प्रबंधित करें” से एक जोड़ें।</string>
     <string name="entry_note_label">नोट (वैकल्पिक)</string>
     <string name="entry_prompt_slot_label">रिमाइंडर समय</string>
@@ -137,9 +173,10 @@
     <string name="entry_slider_description_out_of">%1$s, %3$d में से मान %2$s</string>
     <string name="entry_slider_description_range" tools:ignore="PluralsCandidate">%1$s, मान %2$s, %3$d से %4$d की सीमा में</string>
     <string name="entry_slider_description_lower_better">%1$s, कम होना बेहतर है</string>
+    <string name="entry_once_per_day_reask_hint">बाद में फिर से पूछे जाने के लिए इसे %1$s पर छोड़ दें।</string>
 
     <!-- History screen -->
-    <string name="history_title">इतिहास</string>
+    <string name="history_mood_title">मूड इतिहास</string>
     <string name="history_add_past">पिछली एंट्री जोड़ें</string>
     <string name="history_empty">अभी तक कोई एंट्री नहीं है।</string>
     <string name="history_no_matches">मौजूदा फ़िल्टर से कोई एंट्री मेल नहीं खाती।</string>
@@ -150,6 +187,7 @@
     <string name="history_clear_search">खोज साफ़ करें</string>
     <string name="history_clear_all">सभी फ़िल्टर हटाएँ</string>
     <string name="history_pick_date">तारीख चुनें</string>
+    <string name="history_long_press_hint">किसी एंट्री को संपादित करने या हटाने के लिए उसे दबाकर रखें।</string>
 
     <!-- Scale list -->
     <string name="scale_list_title">स्केल</string>
@@ -163,6 +201,7 @@
     <string name="scale_list_default">शुरुआत %1$s</string>
     <string name="scale_list_lower_better">कम होना बेहतर</string>
     <string name="scale_list_built_in">बिल्ट-इन</string>
+    <string name="scale_list_once_per_day">दिन में एक बार</string>
 
     <!-- Scale editor -->
     <string name="scale_edit_title_new">नया स्केल</string>
@@ -174,7 +213,16 @@
     <string name="scale_edit_default_hint">नई एंट्री में स्लाइडर यहीं से शुरू होता है। खाली छोड़ने पर बीच से शुरू होगा।</string>
     <string name="scale_edit_lower_better">कम होना बेहतर है</string>
     <string name="scale_edit_lower_better_hint">उल्टा स्केल: स्लाइडर ऊँचे से नीचे की ओर चलता है, और चार्ट इसे ऐसे दिखाते हैं कि सुधार ऊपर की ओर दिखे।</string>
+    <string name="scale_edit_once_per_day">दिन में एक बार</string>
+    <string name="scale_edit_once_per_day_hint">जब तक उस दिन का मान न्यूनतम से ऊपर न हो, तब तक पूछा जाता है, इसलिए न्यूनतम दर्ज करने पर फिर से पूछा जाएगा। चार्ट में यह बिना शेडिंग के, रेखा से जुड़े बिंदुओं के रूप में दिखता है।</string>
     <string name="scale_edit_color_label">रंग</string>
+    <string name="scale_edit_color_custom">कस्टम रंग</string>
+    <string name="scale_edit_color_picker_title">रंग चुनें</string>
+    <string name="scale_edit_color_hex_label">हेक्स कोड</string>
+    <string name="scale_edit_color_panel_description">संतृप्ति और चमक</string>
+    <string name="scale_edit_color_hue_description">रंगत</string>
+    <string name="scale_edit_color_low_contrast_light">यह रंग लाइट मोड में लगभग अदृश्य हो सकता है।</string>
+    <string name="scale_edit_color_low_contrast_dark">यह रंग डार्क मोड में लगभग अदृश्य हो सकता है।</string>
     <string name="scale_edit_built_in_hint">बिल्ट-इन स्केल का नाम नहीं बदला जा सकता; फिर भी सीमा, स्टेप और रंग बदले जा सकते हैं।</string>
     <string name="scale_edit_delete">स्केल हटाएँ</string>
     <string name="scale_edit_this_scale">यह स्केल</string>
@@ -196,11 +244,25 @@
     <!-- Tag list -->
     <string name="tag_list_title">टैग</string>
     <string name="tag_list_empty">अभी तक कोई टैग नहीं है।</string>
+    <plurals name="tag_filter_selected_count">
+        <item quantity="one">%1$d चयनित</item>
+        <item quantity="other">%1$d चयनित</item>
+    </plurals>
+    <string name="tag_list_column_heading">कॉलम %1$d</string>
+    <string name="tag_list_add_category">श्रेणी जोड़ें</string>
+    <string name="tag_list_reorder_categories">श्रेणियों का क्रम बदलें</string>
+    <string name="tag_category_delete_title">श्रेणी हटाएँ?</string>
+    <string name="tag_category_delete_body_empty">श्रेणी “%1$s” हटा दी जाएगी। इसमें कोई टैग नहीं है।</string>
+    <plurals name="tag_category_delete_body">
+        <item quantity="one">श्रेणी “%1$s” हटा दी जाएगी। इसका %2$d टैग “%3$s” में चला जाएगा।</item>
+        <item quantity="other">श्रेणी “%1$s” हटा दी जाएगी। इसके %2$d टैग “%3$s” में चले जाएँगे।</item>
+    </plurals>
 
     <!-- Tag editor -->
     <string name="tag_edit_title_new">नया टैग</string>
     <string name="tag_edit_title_edit">टैग संपादित करें</string>
     <string name="tag_edit_category_label">श्रेणी</string>
+    <string name="tag_edit_column_label">कॉलम</string>
     <string name="tag_edit_delete">टैग हटाएँ</string>
     <string name="tag_edit_this_tag">यह टैग</string>
     <string name="tag_edit_delete_title">टैग हटाएँ?</string>
@@ -224,10 +286,10 @@
     <!-- Backup screen -->
     <string name="backup_title">बैकअप और इंपोर्ट</string>
     <string name="backup_intro">बैकअप, आपकी चुनी हुई पासफ़्रेज़ से बनी कुंजी के साथ AES-GCM से एन्क्रिप्ट होकर Documents/MoodCairns में सेव होते हैं। Syncthing या कोई भी फ़ाइल मैनेजर इन्हें दूसरे डिवाइस पर सिंक कर सकता है; ऐप खुद कभी कुछ अपलोड नहीं करता।</string>
-    <string name="backup_export">अभी एक्सपोर्ट करें</string>
+    <string name="backup_export_mood">मूड डेटा एक्सपोर्ट करें</string>
     <string name="backup_export_csv">बिना एन्क्रिप्शन वाली CSV एक्सपोर्ट करें</string>
     <string name="backup_export_csv_warning">CSV सादा टेक्स्ट है और एन्क्रिप्टेड नहीं है। जो भी आपके Documents फ़ोल्डर को पढ़ सकता है (क्लाउड बैकअप, फ़ाइल मैनेजर, दूसरे ऐप), वह आपकी एंट्री पढ़ सकता है। इस विकल्प को छिपाने के लिए सेटिंग्स में असुरक्षित एक्सपोर्ट बंद करें।</string>
-    <string name="backup_import">फ़ाइल से इंपोर्ट करें (सारा डेटा बदल जाएगा)</string>
+    <string name="backup_restore_mood">मूड डेटा रीस्टोर करें (सारा मूड डेटा बदल जाएगा)</string>
     <string name="backup_existing_label">मौजूदा बैकअप</string>
     <string name="backup_none">अभी कोई नहीं।</string>
     <string name="backup_encrypt_title">बैकअप एन्क्रिप्ट करें</string>
@@ -257,6 +319,11 @@
     <string name="about_contact_title">संपर्क</string>
     <string name="about_contact_body">बदलाव या नई सुविधाओं के लिए संपर्क करने का सबसे अच्छा तरीका है &lt;a href=\"%1$s\"&gt;GitHub पर एक नया issue खोलना&lt;/a&gt;।</string>
 
+    <!-- Open-source licenses -->
+    <string name="licenses_title">ओपन-सोर्स लाइसेंस</string>
+    <string name="licenses_original_language">लाइसेंस टेक्स्ट कानूनी दस्तावेज़ हैं, इसलिए वे अपनी मूल अंग्रेज़ी में दिखाए जाते हैं।</string>
+    <string name="licenses_load_failed">लाइसेंस टेक्स्ट लोड नहीं हो सके।</string>
+
     <!-- Charts screen -->
     <string name="charts_title">चार्ट</string>
     <string name="charts_help_button">चार्ट के बारे में मदद</string>
@@ -270,13 +337,18 @@
         <item quantity="one">%1$d दिन का औसत</item>
         <item quantity="other">%1$d दिन का औसत</item>
     </plurals>
+    <string name="charts_mode_hourly">घंटेवार</string>
     <plurals name="charts_summary_raw">
         <item quantity="one">%1$d एंट्री · रोज़ के मूल मान</item>
         <item quantity="other">%1$d एंट्री · रोज़ के मूल मान</item>
     </plurals>
     <plurals name="charts_summary_rolling">
-        <item quantity="one">%1$d एंट्री · %2$d दिन का चल औसत</item>
-        <item quantity="other">%1$d एंट्री · %2$d दिन का चल औसत</item>
+        <item quantity="one">%1$d एंट्री · %2$d दिन का केंद्रित औसत</item>
+        <item quantity="other">%1$d एंट्री · %2$d दिन का केंद्रित औसत</item>
+    </plurals>
+    <plurals name="charts_summary_hourly">
+        <item quantity="one">%1$d एंट्री · दिन के हर घंटे का औसत</item>
+        <item quantity="other">%1$d एंट्री · दिन के हर घंटे का औसत</item>
     </plurals>
     <string name="charts_y_axis_label">Y अक्ष</string>
     <string name="charts_axis_autofit">ऑटो</string>
@@ -284,7 +356,6 @@
     <string name="charts_prompt_slots_label">रिमाइंडर समय</string>
     <string name="charts_slot_other">अन्य</string>
     <string name="charts_scales_label">स्केल</string>
-    <string name="charts_tags_label">टैग</string>
     <string name="charts_axis_caption_absolute" formatted="false">खड़ा अक्ष: हर स्केल की अपनी सीमा में स्थिति (100% = सीमा का ऊपरी छोर; “कम होना बेहतर” वाले स्केल उल्टे दिखते हैं)</string>
     <string name="charts_axis_caption_values">खड़ा अक्ष: दर्ज मान</string>
     <string name="charts_axis_caption_single">खड़ा अक्ष: %1$s (%2$s)</string>
@@ -296,20 +367,33 @@
     <string name="charts_legend_lower_better">%1$s (%2$s, कम होना बेहतर)</string>
     <string name="charts_no_entries_day">इस दिन कोई एंट्री नहीं।</string>
     <string name="charts_point_value">%1$s: %2$s</string>
+    <string name="charts_hour_range">%1$s - %2$s</string>
+    <plurals name="charts_hour_entry_count">
+        <item quantity="one">इस घंटे में %1$d एंट्री</item>
+        <item quantity="other">इस घंटे में %1$d एंट्री</item>
+    </plurals>
+    <string name="charts_hour_average">%1$s का औसत: %2$s</string>
+    <plurals name="charts_hour_more_entries">
+        <item quantity="one">+%1$d और एंट्री</item>
+        <item quantity="other">+%1$d और एंट्री</item>
+    </plurals>
 
     <!-- Charts help dialog -->
     <string name="charts_help_title">चार्ट कैसे पढ़ें</string>
     <string name="charts_help_dismiss">ठीक है</string>
     <string name="charts_help_intro">दो टॉगल तय करते हैं कि आपके नंबर कैसे दिखें। यहाँ कुछ भी चुनने से आपका डेटा नहीं बदलता, सिर्फ़ चार्ट का रूप बदलता है।</string>
-    <string name="charts_help_series_title">सीरीज़: %1$s या %2$s</string>
-    <string name="charts_help_raw_body">हर दिन को ठीक वैसा दिखाता है जैसा वह दर्ज किया गया था। इससे दिन-ब-दिन के बदलाव साफ़ दिखते हैं, हालाँकि चार्ट उतार-चढ़ाव भरा लग सकता है।</string>
+    <string name="charts_help_series_title">सीरीज़: %1$s, %2$s या %3$s</string>
+    <string name="charts_help_raw_body">हर दिन को ठीक वैसा दिखाता है जैसा वह दर्ज किया गया था; जिन दिनों में एक से ज़्यादा एंट्री हैं, उनका औसत लिया जाता है। इससे दिन-ब-दिन के बदलाव साफ़ दिखते हैं, हालाँकि चार्ट उतार-चढ़ाव भरा लग सकता है। ज़ूम इन करने के लिए पिंच करें: जब चार्ट में बस कुछ ही दिन दिखें, तो हर एंट्री उसी समय पर दिखती है जब उसे दर्ज किया गया था।</string>
     <plurals name="charts_help_rolling_body">
-        <item quantity="one">हर दिन को उसी दिन पर खत्म होने वाले %1$d दिन के औसत से बदल देता है। इससे इक्का-दुक्का उछाल सपाट हो जाते हैं, ताकि कुल रुझान (मूड ऊपर जा रहा है या नीचे) देखना आसान हो।</item>
-        <item quantity="other">हर दिन को उसी दिन पर खत्म होने वाले %1$d दिनों के औसत से बदल देता है। इससे इक्का-दुक्का उछाल सपाट हो जाते हैं, ताकि कुल रुझान (मूड ऊपर जा रहा है या नीचे) देखना आसान हो।</item>
+        <item quantity="one">हर दिन को, उसी दिन को केंद्र मानकर, %1$d दिन के भारित औसत से बदल देता है, जिसमें बीच वाले दिन का वज़न सबसे ज़्यादा होता है। इससे इक्का-दुक्का उछाल सपाट हो जाते हैं और बाद के दिनों पर नहीं खिसकते, ताकि कुल रुझान (मूड ऊपर जा रहा है या नीचे) देखना आसान हो।</item>
+        <item quantity="other">हर दिन को, उसी दिन को केंद्र मानकर, %1$d दिनों के भारित औसत से बदल देता है, जिसमें बीच वाले दिन का वज़न सबसे ज़्यादा होता है। इससे इक्का-दुक्का उछाल सपाट हो जाते हैं और बाद के दिनों पर नहीं खिसकते, ताकि कुल रुझान (मूड ऊपर जा रहा है या नीचे) देखना आसान हो।</item>
     </plurals>
+    <string name="charts_help_hourly_body">तारीख की अवधि की सारी एंट्री को एक ही 24 घंटे के दिन में मिलाकर हर घंटे का औसत दिखाता है, ताकि दिन के समय से जुड़े पैटर्न पहचाने जा सकें - जैसे कि क्या सुबहें शामों से ज़्यादा मुश्किल होती हैं। जिन घंटों में कोई एंट्री नहीं है, उन्हें छोड़ दिया जाता है। किसी बिंदु की एंट्री देखने के लिए उस पर टैप करें।</string>
     <string name="charts_help_axis_title">Y अक्ष: %1$s या %2$s</string>
     <string name="charts_help_autofit_body">खड़े अक्ष को सिर्फ़ उस सीमा तक ज़ूम करता है जो आपका डेटा सच में कवर करता है। चार्ट पूरी जगह भरता है, इसलिए छोटे बदलाव भी आसानी से दिखते हैं, लेकिन रेखा को स्केल की पूरी सीमा के मुकाबले नहीं मापा जाता। बाईं ओर के लेबल आपके दर्ज मान हैं; जब एक से ज़्यादा स्केल दिखाए जाते हैं, तो सब यही एक अक्ष साझा करते हैं।</string>
     <string name="charts_help_absolute_body" formatted="false">हर रेखा को उसके स्केल की पूरी न्यूनतम-से-अधिकतम सीमा के मुकाबले दिखाता है। बदलाव छोटे दिखते हैं, लेकिन अलग-अलग स्केल एक सीध में आ जाते हैं, ताकि एक ही चार्ट पर उनकी तुलना की जा सके। “कम होना बेहतर” वाले स्केल यहाँ उल्टे बनाए जाते हैं, ताकि बेहतर हमेशा ऊपर की ओर हो। बाईं ओर के लेबल प्रतिशत में हैं, क्योंकि हर रेखा अपनी ही सीमा के मुकाबले मापी जाती है: 100% उस सीमा का ऊपरी छोर है, या “कम होना बेहतर” वाले स्केल के लिए निचला छोर।</string>
+    <string name="charts_help_once_per_day_title">दिन में एक बार वाले स्केल</string>
+    <string name="charts_help_once_per_day_body">नींद जैसे स्केल दिन में एक बार दर्ज किए जाते हैं, इसलिए हर दिन एक बिंदु से दिखाया जाता है, और बिंदु एक रेखा से जुड़े होते हैं जिसके नीचे शेडिंग नहीं होती। इन्हें %1$s में शामिल नहीं किया जाता, क्योंकि इन्हें दर्ज करने का घंटा इनके बारे में कुछ नहीं बताता। अगर किसी दिन न्यूनतम और उससे ऊँचा, दोनों मान हों, तो सिर्फ़ ऊँचा मान दिखाया जाता है, क्योंकि न्यूनतम का मतलब बस यह हो सकता है कि मान अभी दर्ज नहीं हुआ था।</string>
 
     <!-- Data store upgrade -->
     <string name="migrating_title">डेटा स्टोर अपडेट हो रहा है…</string>
@@ -321,6 +405,13 @@
     <string name="biometric_prompt_title">Mood Cairns अनलॉक करें</string>
     <string name="biometric_prompt_subtitle">जारी रखने के लिए पहचान की पुष्टि करें</string>
     <string name="biometric_prompt_use_pin">पिन इस्तेमाल करें</string>
+    <string name="biometric_enroll_prompt_title">बायोमेट्रिक अनलॉक चालू करें</string>
+    <string name="biometric_enroll_prompt_subtitle">बायोमेट्रिक से Mood Cairns अनलॉक करने की पुष्टि करें</string>
+    <string name="biometric_offer_title">बायोमेट्रिक अनलॉक</string>
+    <string name="biometric_offer_body_upgrade">बायोमेट्रिक अनलॉक अब आपके डिवाइस के सुरक्षित हार्डवेयर से सुरक्षित है। इसे इस्तेमाल करते रहने के लिए इसे फिर से चालू करें।</string>
+    <string name="biometric_offer_body_setup">पिन के बजाय बायोमेट्रिक से Mood Cairns अनलॉक करें? इसे बाद में सेटिंग्स में बदला जा सकता है।</string>
+    <string name="biometric_offer_body_invalidated">बायोमेट्रिक अनलॉक बंद कर दिया गया, क्योंकि इस डिवाइस के बायोमेट्रिक या स्क्रीन लॉक में बदलाव हुआ है। अगर यह बदलाव आपने नहीं किया, तो हो सकता है कि किसी और के पास आपके फ़ोन का एक्सेस हो।</string>
+    <string name="biometric_offer_not_now">अभी नहीं</string>
 
     <!-- No-PIN warning -->
     <string name="no_pin_warning_title_setup">बिना पिन के जारी रखें?</string>
@@ -343,15 +434,32 @@
     <string name="settings_auto_lock_label">बैकग्राउंड में जाने के बाद ऑटो-लॉक</string>
     <string name="settings_auto_lock_immediate">तुरंत</string>
     <string name="settings_biometric_unlock">बायोमेट्रिक अनलॉक</string>
+    <string name="settings_biometric_unavailable">इसे इस्तेमाल करने के लिए डिवाइस की सेटिंग्स में फ़िंगरप्रिंट या कोई दूसरा मज़बूत बायोमेट्रिक सेट करें।</string>
     <string name="settings_change_pin">पिन बदलें</string>
     <string name="settings_lock_now">अभी लॉक करें</string>
     <string name="settings_set_pin">पिन सेट करें</string>
     <string name="settings_no_pin_explanation">कोई पिन सेट नहीं है। आपका डेटा इस डिवाइस पर एन्क्रिप्टेड है, लेकिन पिन से नहीं, सिर्फ़ डिवाइस के कीस्टोर से सुरक्षित है। पिन के बिना ऑटो-लॉक, बायोमेट्रिक अनलॉक और “अभी लॉक करें” उपलब्ध नहीं हैं।</string>
-    <string name="settings_section_backup">बैकअप और एक्सपोर्ट</string>
+    <string name="settings_section_journal">जर्नल</string>
+    <string name="settings_journal_enabled">जर्नल चालू करें</string>
+    <string name="settings_journal_enabled_summary">हर दिन के लिए एक पेज वाला निजी जर्नल जोड़ता है। इसे बंद करने से जर्नल सिर्फ़ छिप जाता है; आपका लिखा सब कुछ बना रहता है।</string>
+    <string name="settings_section_danger_zone">जोखिम क्षेत्र</string>
     <string name="settings_allow_unsafe_exports">असुरक्षित एक्सपोर्ट की अनुमति दें</string>
-    <string name="settings_allow_unsafe_exports_summary">“बैकअप और इंपोर्ट” में बिना एन्क्रिप्शन वाला CSV एक्सपोर्ट चालू करता है। डिफ़ॉल्ट रूप से बंद।</string>
+    <string name="settings_unsafe_exports_summary_plaintext">“बैकअप और इंपोर्ट” में बिना एन्क्रिप्शन वाले एक्सपोर्ट चालू करता है: आपकी एंट्री की CSV फ़ाइल और आपके जर्नल की Markdown फ़ाइलें। डिफ़ॉल्ट रूप से बंद।</string>
     <string name="settings_unsafe_exports_dialog_title">असुरक्षित एक्सपोर्ट की अनुमति दें?</string>
-    <string name="settings_unsafe_exports_dialog_body">इससे डेटा को बिना एन्क्रिप्शन वाली CSV फ़ाइल के रूप में शेयर्ड स्टोरेज में एक्सपोर्ट करने का विकल्प जुड़ जाता है। वह फ़ाइल बिना पासफ़्रेज़ वाला सादा टेक्स्ट है: क्लाउड बैकअप सेवाएँ, फ़ाइल मैनेजर और शेयर्ड स्टोरेज पढ़ सकने वाला कोई भी दूसरा ऐप आपकी सारी एंट्री पढ़ सकेगा।\n\nइसे सिर्फ़ यह जोखिम समझने और स्वीकार करने के बाद ही चालू करें।</string>
+    <string name="settings_unsafe_exports_dialog_body_plaintext">इससे आपकी एंट्री को बिना एन्क्रिप्शन वाली CSV फ़ाइल के रूप में, और आपके जर्नल को बिना एन्क्रिप्शन वाली Markdown फ़ाइलों के रूप में शेयर्ड स्टोरेज में एक्सपोर्ट करने के विकल्प जुड़ जाते हैं। वे फ़ाइलें बिना पासफ़्रेज़ वाला सादा टेक्स्ट हैं: क्लाउड बैकअप सेवाएँ, फ़ाइल मैनेजर और शेयर्ड स्टोरेज पढ़ सकने वाला कोई भी दूसरा ऐप आपकी सारी एंट्री और जर्नल पेज पढ़ सकेगा।\n\nइसे सिर्फ़ यह जोखिम समझने और स्वीकार करने के बाद ही चालू करें।</string>
+    <string name="settings_allow_screenshots">स्क्रीनशॉट की अनुमति दें</string>
+    <plurals name="settings_allow_screenshots_summary">
+        <item quantity="one">%1$d मिनट के लिए स्क्रीनशॉट और स्क्रीन रिकॉर्डिंग की अस्थायी अनुमति देता है। लॉक स्क्रीन सुरक्षित रहती है। डिफ़ॉल्ट रूप से बंद।</item>
+        <item quantity="other">%1$d मिनट के लिए स्क्रीनशॉट और स्क्रीन रिकॉर्डिंग की अस्थायी अनुमति देता है। लॉक स्क्रीन सुरक्षित रहती है। डिफ़ॉल्ट रूप से बंद।</item>
+    </plurals>
+    <string name="settings_screenshots_allowed_until">%1$s तक अनुमति है</string>
+    <string name="settings_backup_reminder">बैकअप रिमाइंडर</string>
+    <string name="settings_backup_reminder_summary">हर दो हफ़्ते में होम स्क्रीन पर आपका डेटा बैकअप करने का रिमाइंडर दिखाता है। डिफ़ॉल्ट रूप से चालू।</string>
+    <string name="settings_screenshots_dialog_title">स्क्रीनशॉट की अनुमति दें?</string>
+    <plurals name="settings_screenshots_dialog_body">
+        <item quantity="one">अगले %1$d मिनट तक, स्क्रीनशॉट, स्क्रीन रिकॉर्डिंग, कास्टिंग और हाल के ऐप्स का प्रीव्यू स्क्रीन पर दिखने वाली हर चीज़ कैप्चर कर सकते हैं, आपकी एंट्री भी। स्क्रीनशॉट शेयर्ड स्टोरेज में सेव होते हैं, जहाँ क्लाउड बैकअप सेवाएँ और दूसरे ऐप उन्हें पढ़ सकते हैं।\n\n%1$d मिनट बाद या ऐप लॉक होने पर स्क्रीनशॉट अपने-आप फिर से ब्लॉक हो जाते हैं।</item>
+        <item quantity="other">अगले %1$d मिनट तक, स्क्रीनशॉट, स्क्रीन रिकॉर्डिंग, कास्टिंग और हाल के ऐप्स का प्रीव्यू स्क्रीन पर दिखने वाली हर चीज़ कैप्चर कर सकते हैं, आपकी एंट्री भी। स्क्रीनशॉट शेयर्ड स्टोरेज में सेव होते हैं, जहाँ क्लाउड बैकअप सेवाएँ और दूसरे ऐप उन्हें पढ़ सकते हैं।\n\n%1$d मिनट बाद या ऐप लॉक होने पर स्क्रीनशॉट अपने-आप फिर से ब्लॉक हो जाते हैं।</item>
+    </plurals>
     <string name="settings_section_diagnostics">डायग्नोस्टिक्स</string>
     <plurals name="settings_test_notification">
         <item quantity="one">टेस्ट नोटिफ़िकेशन (लगभग %1$d सेकंड में)</item>
@@ -364,6 +472,7 @@
     <string name="lock_pin_label">पिन</string>
     <string name="lock_unlock">अनलॉक करें</string>
     <string name="lock_use_biometric">बायोमेट्रिक इस्तेमाल करें</string>
+    <string name="lock_biometric_reset">बायोमेट्रिक अनलॉक बंद कर दिया गया, क्योंकि इस डिवाइस के बायोमेट्रिक या स्क्रीन लॉक में बदलाव हुआ है। अपना पिन डालें।</string>
     <string name="lock_try_again_in">%1$s बाद फिर कोशिश करें</string>
     <string name="lock_locked_for">लॉक (%1$s)</string>
     <string name="lock_error_wrong_pin">गलत पिन</string>
@@ -413,6 +522,7 @@
     <string name="scale_edit_error_step_not_positive">स्टेप शून्य से बड़ा होना चाहिए</string>
     <string name="scale_edit_error_range_not_step_multiple">सीमा (%1$d) स्टेप (%2$s) का गुणज होनी चाहिए</string>
     <string name="scale_edit_error_default_not_number">शुरुआती मान एक संख्या होना चाहिए</string>
+    <string name="scale_edit_error_hex_incomplete">6 अंक डालें (0-9, A-F)</string>
     <string name="scale_edit_error_default_out_of_range" tools:ignore="PluralsCandidate">शुरुआती मान %1$d और %2$d के बीच होना चाहिए</string>
     <string name="scale_edit_error_default_off_step">शुरुआती मान %2$d से %1$s के स्टेप पर होना चाहिए</string>
 
@@ -434,11 +544,79 @@
     <string name="backup_export_success">एक्सपोर्ट किया गया: %1$s</string>
     <string name="backup_export_csv_success">एक्सपोर्ट किया गया: %1$s (बिना एन्क्रिप्शन)</string>
     <string name="backup_export_failed">एक्सपोर्ट नहीं हो सका: %1$s</string>
+    <string name="backup_error_export_unrestorable_page">सेव नहीं हुआ: %1$s के जर्नल पेज की तारीख ऐसी है जिसे यह ऐप रीस्टोर नहीं कर सकता। पेज की तारीख जाँचें, फिर दोबारा एक्सपोर्ट करें।</string>
+    <string name="backup_error_export_too_large">सेव नहीं हुआ: यह बैकअप %1$d MB से बड़ा होगा, जो ऐप के रीस्टोर कर सकने की अधिकतम सीमा है।</string>
     <string name="backup_import_success">इंपोर्ट पूरा हुआ। एंट्री: %1$d, स्केल: %2$d, टैग: %3$d, रिमाइंडर समय: %4$d</string>
     <string name="backup_import_failed">इंपोर्ट नहीं हो सका: %1$s</string>
 
+    <!-- Configuration export and import -->
+    <string name="backup_config_section">कॉन्फ़िगरेशन</string>
+    <string name="backup_config_intro">कॉन्फ़िगरेशन फ़ाइल में आपके स्केल, टैग, टैग श्रेणियाँ और रिमाइंडर समय होते हैं, लेकिन कोई एंट्री नहीं। इससे किसी दूसरे इंस्टॉल को सेट किया जा सकता है या अपना सेटअप रीस्टोर किया जा सकता है। इसे इंपोर्ट करने पर आपकी सारी एंट्री बनी रहती हैं।</string>
+    <string name="backup_config_export">कॉन्फ़िगरेशन एक्सपोर्ट करें</string>
+    <string name="backup_config_import">कॉन्फ़िगरेशन इंपोर्ट करें (आपकी एंट्री बनी रहेंगी)</string>
+    <string name="backup_config_encrypt_title">कॉन्फ़िगरेशन एन्क्रिप्ट करें</string>
+    <string name="backup_config_encrypt_body">इस कॉन्फ़िगरेशन को एन्क्रिप्ट करने के लिए एक पासफ़्रेज़ चुनें। टैग और स्केल के नाम निजी हो सकते हैं, इसलिए इसे पूरे बैकअप की तरह सुरक्षित किया जाता है। इसे इंपोर्ट करने के लिए ठीक यही पासफ़्रेज़ चाहिए होगी। यह आपका ऐप पिन नहीं है, और भूल जाने पर इसे वापस नहीं पाया जा सकता।</string>
+    <string name="backup_config_decrypt_title">कॉन्फ़िगरेशन डिक्रिप्ट करें</string>
+    <string name="backup_config_decrypt_body">इस कॉन्फ़िगरेशन फ़ाइल या बैकअप की पासफ़्रेज़ डालें। सिर्फ़ इसका कॉन्फ़िगरेशन इंपोर्ट होगा; आपकी एंट्री नहीं बदलेंगी।</string>
+    <string name="backup_config_export_success">कॉन्फ़िगरेशन एक्सपोर्ट किया गया: %1$s</string>
+    <string name="backup_config_import_success">कॉन्फ़िगरेशन इंपोर्ट हो गया। स्केल: %1$d, टैग: %2$d, रिमाइंडर समय: %3$d। आपकी एंट्री नहीं बदलीं।</string>
+    <string name="backup_config_import_failed">कॉन्फ़िगरेशन इंपोर्ट नहीं हो सका: %1$s</string>
+    <string name="backup_config_import_partial">कॉन्फ़िगरेशन आंशिक रूप से इंपोर्ट हुआ। स्केल: %1$d, टैग: %2$d। रिमाइंडर समय अपडेट नहीं हो सके (%3$s), इसलिए उन्हें सेटिंग्स में जाँच लें। आपकी एंट्री नहीं बदलीं।</string>
+    <string name="backup_config_only_label">सिर्फ़ कॉन्फ़िगरेशन</string>
+
+    <!-- Journal export and restore -->
+    <string name="backup_journal_section">जर्नल</string>
+    <string name="backup_journal_intro">आपके जर्नल का बैकअप मूड से अलग, उसकी अपनी एन्क्रिप्टेड फ़ाइल में लिया जाता है। जर्नल बैकअप रीस्टोर करने पर सारे जर्नल पेज बदल जाते हैं, और आपका मूड डेटा कभी नहीं बदलता।</string>
+    <string name="backup_journal_export">जर्नल एक्सपोर्ट करें</string>
+    <string name="backup_journal_import">जर्नल रीस्टोर करें (सारे पेज बदल जाएँगे)</string>
+    <string name="backup_journal_encrypt_title">जर्नल बैकअप एन्क्रिप्ट करें</string>
+    <string name="backup_journal_encrypt_body">इस जर्नल बैकअप को एन्क्रिप्ट करने के लिए एक पासफ़्रेज़ चुनें। इसे रीस्टोर करने के लिए ठीक यही पासफ़्रेज़ चाहिए होगी, नए इंस्टॉल पर भी। यह आपका ऐप पिन नहीं है, और भूल जाने पर इसे वापस नहीं पाया जा सकता।</string>
+    <string name="backup_journal_decrypt_title">जर्नल रीस्टोर करें</string>
+    <string name="backup_journal_decrypt_body">रीस्टोर करने पर आपके जर्नल का हर पेज इस बैकअप के पेजों से बदल जाएगा। आपका मूड डेटा नहीं बदलेगा। वह पासफ़्रेज़ डालें जिससे इसे एन्क्रिप्ट किया गया था।</string>
+    <string name="backup_journal_export_success">जर्नल एक्सपोर्ट किया गया: %1$s</string>
+    <string name="backup_journal_import_failed">जर्नल रीस्टोर नहीं हो सका: %1$s</string>
+    <string name="backup_journal_label">जर्नल</string>
+    <string name="backup_journal_markdown_warning">Markdown एक्सपोर्ट सादा टेक्स्ट हैं और एन्क्रिप्टेड नहीं हैं। जो भी आपके Documents फ़ोल्डर को पढ़ सकता है (क्लाउड बैकअप, फ़ाइल मैनेजर, दूसरे ऐप), वह आपका जर्नल पढ़ सकता है। इन विकल्पों को छिपाने के लिए सेटिंग्स में असुरक्षित एक्सपोर्ट बंद करें।</string>
+    <string name="backup_journal_markdown_all">सारे पेज Markdown के रूप में एक्सपोर्ट करें (.zip)</string>
+    <string name="backup_journal_markdown_day">एक दिन Markdown के रूप में एक्सपोर्ट करें (.md)</string>
+    <string name="backup_journal_markdown_pick_day">एक्सपोर्ट करने के लिए दिन चुनें</string>
+    <string name="backup_journal_markdown_export">एक्सपोर्ट करें</string>
+    <string name="backup_journal_markdown_empty">एक्सपोर्ट करने के लिए कोई जर्नल पेज नहीं है।</string>
+    <plurals name="backup_journal_import_success">
+        <item quantity="one">जर्नल रीस्टोर हो गया: %1$d पेज</item>
+        <item quantity="other">जर्नल रीस्टोर हो गया: %1$d पेज</item>
+    </plurals>
+
+    <!-- Configuration incompatibilities -->
+    <string name="backup_config_incompatible_title">कॉन्फ़िगरेशन संगत नहीं है</string>
+    <string name="backup_config_incompatible_version">यह कॉन्फ़िगरेशन फ़ॉर्मेट वर्ज़न %1$d इस्तेमाल करता है, जिसे ऐप का यह वर्ज़न इंपोर्ट नहीं कर सकता। ऐप अपडेट करके फिर कोशिश करें। कुछ भी नहीं बदला गया।</string>
+    <string name="backup_config_incompatible_backup_version">यह बैकअप फ़ॉर्मेट वर्ज़न %1$d इस्तेमाल करता है, जिससे ऐप का यह वर्ज़न कॉन्फ़िगरेशन इंपोर्ट नहीं कर सकता। ऐप अपडेट करके फिर कोशिश करें। कुछ भी नहीं बदला गया।</string>
+    <string name="backup_config_incompatible_data_loss">यह कॉन्फ़िगरेशन आपके डेटा के साथ संगत नहीं है: इसे इंपोर्ट करने से आपकी मौजूदा एंट्री का डेटा हट या बदल सकता है। कुछ भी नहीं बदला गया।</string>
+    <string name="backup_config_conflict_item">• %1$s</string>
+    <plurals name="backup_config_conflict_scale_missing">
+        <item quantity="one">स्केल “%2$s” %1$d एंट्री में इस्तेमाल हुआ है, लेकिन कॉन्फ़िगरेशन में नहीं है।</item>
+        <item quantity="other">स्केल “%2$s” %1$d एंट्री में इस्तेमाल हुआ है, लेकिन कॉन्फ़िगरेशन में नहीं है।</item>
+    </plurals>
+    <plurals name="backup_config_conflict_scale_direction">
+        <item quantity="one">कॉन्फ़िगरेशन स्केल “%2$s” को उल्टा कर देता है, जिससे %1$d एंट्री का अर्थ बदल जाएगा।</item>
+        <item quantity="other">कॉन्फ़िगरेशन स्केल “%2$s” को उल्टा कर देता है, जिससे %1$d एंट्री का अर्थ बदल जाएगा।</item>
+    </plurals>
+    <plurals name="backup_config_conflict_scale_range">
+        <item quantity="one">कॉन्फ़िगरेशन स्केल “%2$s” को %3$d से %4$d तक सीमित करता है, जिसमें इसकी %1$d एंट्री में पहले से दर्ज मान नहीं आते।</item>
+        <item quantity="other">कॉन्फ़िगरेशन स्केल “%2$s” को %3$d से %4$d तक सीमित करता है, जिसमें इसकी %1$d एंट्री में पहले से दर्ज मान नहीं आते।</item>
+    </plurals>
+    <plurals name="backup_config_conflict_tag_missing">
+        <item quantity="one">टैग “%2$s” (%3$s) %1$d एंट्री में इस्तेमाल हुआ है, लेकिन कॉन्फ़िगरेशन में नहीं है।</item>
+        <item quantity="other">टैग “%2$s” (%3$s) %1$d एंट्री में इस्तेमाल हुआ है, लेकिन कॉन्फ़िगरेशन में नहीं है।</item>
+    </plurals>
+    <plurals name="backup_config_conflict_more">
+        <item quantity="one">और %1$d समस्या।</item>
+        <item quantity="other">और %1$d समस्याएँ।</item>
+    </plurals>
+
     <!-- Import errors -->
     <string name="import_error_too_large">फ़ाइल %1$d MB की सीमा से बड़ी है।</string>
+    <string name="import_error_contents_too_large">बैकअप खुलने पर %1$d MB की सीमा से ज़्यादा डेटा बनता है।</string>
     <string name="import_error_unreadable">फ़ाइल पढ़ी नहीं जा सकी।</string>
     <string name="import_error_unreadable_detail">फ़ाइल पढ़ी नहीं जा सकी (%1$s)।</string>
     <string name="import_error_not_a_backup">यह फ़ाइल Mood Cairns बैकअप नहीं है।</string>
@@ -446,4 +624,7 @@
     <string name="import_error_unsupported_version">यह बैकअप फ़ॉर्मेट वर्ज़न %1$d इस्तेमाल करता है, जिसे ऐप का यह वर्ज़न नहीं पढ़ सकता। ऐप अपडेट करने से मदद मिल सकती है।</string>
     <string name="import_error_malformed">बैकअप फ़ाइल खराब है (%1$s)।</string>
     <string name="import_error_write_failed">डेटा सेव करते समय इंपोर्ट रुक गया (%1$s)।</string>
+    <string name="import_error_config_only">यह सिर्फ़ कॉन्फ़िगरेशन वाली फ़ाइल है, जिसमें रीस्टोर करने के लिए कोई एंट्री नहीं है। इसके बजाय “कॉन्फ़िगरेशन इंपोर्ट करें” इस्तेमाल करें।</string>
+    <string name="import_error_journal_file">यह जर्नल बैकअप है। इसे “जर्नल” सेक्शन में “जर्नल रीस्टोर करें” से रीस्टोर करें।</string>
+    <string name="import_error_not_journal">यह जर्नल बैकअप नहीं है। मूड बैकअप और कॉन्फ़िगरेशन फ़ाइलें अपने-अपने सेक्शन में इंपोर्ट की जाती हैं।</string>
 </resources>
