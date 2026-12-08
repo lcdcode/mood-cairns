@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.lcdcode.moodcairns.data.db.Seed
 import com.lcdcode.moodcairns.data.entity.Scale
 import kotlinx.coroutines.flow.Flow
 
@@ -20,12 +21,32 @@ object ScaleSql {
     const val REFLECT_VALUES =
         "UPDATE entry_value SET value = MIN(MAX(:rangeSum - value, :newMin), :newMax) " +
             "WHERE scaleId = :scaleId"
+
+    /** Per used scale: how many entries record it and the extremes of their values. */
+    const val USAGE_STATS =
+        "SELECT scaleId, COUNT(DISTINCT entryId) AS entryCount, " +
+            "MIN(value) AS minValue, MAX(value) AS maxValue " +
+            "FROM entry_value GROUP BY scaleId"
 }
+
+/** A row of [ScaleSql.USAGE_STATS]. */
+data class ScaleUsageRow(
+    val scaleId: Long,
+    val entryCount: Int,
+    val minValue: Float,
+    val maxValue: Float,
+)
 
 @Dao
 interface ScaleDao {
     @Query("SELECT * FROM scale ORDER BY archived, sortOrder, name")
     fun observeAll(): Flow<List<Scale>>
+
+    @Query("SELECT * FROM scale ORDER BY archived, sortOrder, name")
+    suspend fun all(): List<Scale>
+
+    @Query(ScaleSql.USAGE_STATS)
+    suspend fun usageStats(): List<ScaleUsageRow>
 
     @Query("SELECT * FROM scale WHERE archived = 0 ORDER BY sortOrder, name")
     fun observeActive(): Flow<List<Scale>>
@@ -111,6 +132,15 @@ interface ScaleDao {
 
     @Query("SELECT COALESCE(MAX(sortOrder), -1) FROM scale")
     suspend fun maxSortOrder(): Int
+
+    /**
+     * Appends the built-in Sleep scale for paths that rebuild the scale table from rows
+     * predating it (legacy migration, backup restore). Skipped on a name clash.
+     */
+    @Transaction
+    suspend fun insertSleepScaleIfMissing() {
+        insertAllIgnore(listOf(Seed.sleepScale.copy(sortOrder = maxSortOrder() + 1)))
+    }
 
     @Transaction
     suspend fun applySortOrder(orderedIds: List<Long>) {

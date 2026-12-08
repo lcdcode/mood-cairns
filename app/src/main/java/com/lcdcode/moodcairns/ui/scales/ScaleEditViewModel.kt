@@ -1,6 +1,5 @@
 package com.lcdcode.moodcairns.ui.scales
 
-import android.graphics.Color
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,6 +27,7 @@ data class ScaleEditUiState(
     val isBuiltIn: Boolean = false,
     val sortOrder: Int = 0,
     val inverted: Boolean = false,
+    val oncePerDay: Boolean = false,
     val invertDataPrompt: InvertDataPrompt? = null,
     val loaded: Boolean = false,
     val saving: Boolean = false,
@@ -39,9 +39,9 @@ data class ScaleEditUiState(
 ) {
     companion object {
         val PALETTE: List<Int> = listOf(
-            "#F6C453", "#7D99D1", "#D17D7D", "#9AA39A", "#B5651D",
-            "#6BAA75", "#A46CBF", "#4DB6AC", "#E57373", "#5C6BC0",
-        ).map(Color::parseColor)
+            0xFFF6C453, 0xFF7D99D1, 0xFFD17D7D, 0xFF9AA39A, 0xFFB5651D,
+            0xFF6BAA75, 0xFFA46CBF, 0xFF4DB6AC, 0xFFE57373, 0xFF5C6BC0,
+        ).map(Long::toInt)
     }
 }
 
@@ -84,6 +84,7 @@ class ScaleEditViewModel @Inject constructor(
                             isBuiltIn = existing.isBuiltIn,
                             sortOrder = existing.sortOrder,
                             inverted = existing.inverted,
+                            oncePerDay = existing.oncePerDay,
                             loaded = true,
                         )
                     }
@@ -107,6 +108,7 @@ class ScaleEditViewModel @Inject constructor(
         _state.update { it.copy(defaultValue = sanitizeSignedDecimal(v, maxLen = 7), error = null) }
     fun setColor(argb: Int) = _state.update { it.copy(colorArgb = argb) }
     fun setInverted(v: Boolean) = _state.update { it.copy(inverted = v, error = null) }
+    fun setOncePerDay(v: Boolean) = _state.update { it.copy(oncePerDay = v, error = null) }
 
     fun save() {
         val cur = _state.value
@@ -146,6 +148,7 @@ class ScaleEditViewModel @Inject constructor(
             archived = false,
             sortOrder = cur.sortOrder,
             inverted = cur.inverted,
+            oncePerDay = cur.oncePerDay,
         )
 
         if (invertsDirection(persisted, scale)) {

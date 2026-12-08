@@ -1,6 +1,5 @@
 package com.lcdcode.moodcairns.backup
 
-import android.util.Base64
 import com.lcdcode.moodcairns.BuildConfig
 import com.lcdcode.moodcairns.data.dao.EntryWithValues
 import com.lcdcode.moodcairns.data.dao.PromptWindowDao
@@ -15,7 +14,6 @@ import com.lcdcode.moodcairns.data.entity.TagCategory
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import java.time.Instant
-import java.time.LocalTime
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -27,123 +25,108 @@ class BackupSerializer @Inject constructor(
     private val scaleDao get() = moodHolder.scaleDao()
     private val entryDao get() = moodHolder.entryDao()
     private val tagDao get() = moodHolder.tagDao()
+    private val tagCategoryDao get() = moodHolder.tagCategoryDao()
 
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
+    private val contents = BackupContentsDecoder(json)
+    private val envelopes = EnvelopeCodec(json)
 
-    /**
-     * Build the plaintext [BackupFile], AES-GCM encrypt it with a key freshly
-     * derived from [pin] + a random per-backup salt, and serialize the
-     * envelope. The salt/iter are carried in the envelope so any install —
-     * including a fresh one — can decrypt given the same PIN.
-     */
+    /** Encrypted JSON of every scale, window, tag, category, and entry. */
     suspend fun exportJson(passphrase: CharArray): String {
-        val salt = BackupCrypto.newSalt()
-        val iter = BackupCrypto.PBKDF2_ITERATIONS
-        val key = BackupCrypto.deriveKey(passphrase, salt, iter)
-        try {
-            val scales = scaleDao.observeAll().first().map(::toDto)
-            val windows = windowDao.observeAll().first().map(::toDto)
-            val entries = entryDao.observeAll().first().map(::toDto)
-            val tags = tagDao.observeAll().first().map(::toDto)
+        val file = BackupFile(
+            schemaVersion = BackupFile.CURRENT_VERSION,
+            exportedAt = Instant.now().toString(),
+            appVersion = appVersion(),
+            scales = scaleDao.observeAll().first().map(::toDto),
+            promptWindows = windowDao.observeAll().first().map(::toDto),
+            entries = entryDao.observeAll().first().map(::toDto),
+            tags = tagDao.observeAll().first().map(::toDto),
+            tagCategories = tagCategoryDao.all().map(::toDto),
+        )
+        return encryptEnvelope(json.encodeToString(BackupFile.serializer(), file), passphrase)
+    }
 
-            val file = BackupFile(
-                schemaVersion = BackupFile.CURRENT_VERSION,
-                exportedAt = Instant.now().toString(),
-                appVersion = runCatching { BuildConfig.VERSION_NAME }.getOrDefault("unknown"),
-                scales = scales,
-                promptWindows = windows,
-                entries = entries,
-                tags = tags,
-            )
-            val plaintextJson = json.encodeToString(BackupFile.serializer(), file)
-            val encrypted = BackupCrypto.encrypt(key, plaintextJson.toByteArray(Charsets.UTF_8))
-
-            val envelope = EncryptedBackup(
-                kdf = BackupCrypto.KDF_ALGORITHM,
-                iter = iter,
-                salt = b64(salt),
-                iv = b64(encrypted.iv),
-                ciphertext = b64(encrypted.ciphertext),
-            )
-            return json.encodeToString(EncryptedBackup.serializer(), envelope)
-        } finally {
-            key.fill(0)
-        }
+    /** Encrypted JSON of the tracking setup only: no entries. */
+    suspend fun exportConfigJson(passphrase: CharArray): String {
+        val file = ConfigFile(
+            kind = ConfigFile.KIND,
+            configVersion = ConfigFile.CURRENT_VERSION,
+            exportedAt = Instant.now().toString(),
+            appVersion = appVersion(),
+            scales = scaleDao.observeAll().first().map(::toDto),
+            promptWindows = windowDao.observeAll().first().map(::toDto),
+            tags = tagDao.observeAll().first().map(::toDto),
+            tagCategories = tagCategoryDao.all().map(::toDto),
+        )
+        return encryptEnvelope(json.encodeToString(ConfigFile.serializer(), file), passphrase)
     }
 
     /**
-     * Parse and decrypt [raw] using [secret] and the salt/iter carried inside the
-     * envelope itself. [secret] is the backup passphrase, or - for backups made
-     * before passphrases existed - the device PIN used at export time. Throws
-     * [BackupImportException] on corrupt data or a wrong secret.
+     * Encrypts [plaintext] into an envelope, refusing (with [BackupTooLargeException]) one
+     * too large for import to read back.
      */
-    fun parse(raw: String, secret: CharArray): BackupFile {
-        val envelope = runCatching {
-            json.decodeFromString(EncryptedBackup.serializer(), raw)
-        }.getOrNull() ?: fail(ImportError.NotABackup)
+    private fun encryptEnvelope(plaintext: String, passphrase: CharArray): String =
+        envelopes.encrypt(plaintext, passphrase).also(BackupSizeLimit::requireImportable)
 
-        if (envelope.kdf != BackupCrypto.KDF_ALGORITHM) {
-            fail(ImportError.Malformed("Unsupported backup KDF ${envelope.kdf}"))
-        }
-        if (envelope.iter <= 0) {
-            fail(ImportError.Malformed("Backup envelope is missing KDF iterations"))
-        }
+    /**
+     * Decrypt [raw] as a full backup using [secret] and the salt/iter carried inside the
+     * envelope itself. [secret] is the backup passphrase, or - for backups made before
+     * passphrases existed - the device PIN used at export time. Throws
+     * [BackupImportException] on corrupt data, a wrong secret, or a configuration-only
+     * file (which has no entries to restore).
+     */
+    fun parse(raw: String, secret: CharArray): BackupFile =
+        contents.forFullRestore(decryptToObject(raw, secret))
 
-        val salt = decodeField(envelope.salt, "salt")
-        val iv = decodeField(envelope.iv, "IV")
-        val ct = decodeField(envelope.ciphertext, "ciphertext")
+    /**
+     * Decrypt [raw] and return just its setup. Accepts a configuration file or a full
+     * backup, whose entries are ignored. Throws [BackupImportException] when the file
+     * cannot be read or is from an unsupported format version.
+     */
+    fun parseConfig(raw: String, secret: CharArray): ConfigEntities =
+        contents.forConfigImport(decryptToObject(raw, secret))
 
-        val key = BackupCrypto.deriveKey(secret, salt, envelope.iter)
-        val plaintext = try {
-            BackupCrypto.decrypt(key, iv, ct)
-        } catch (_: Throwable) {
-            fail(ImportError.WrongSecretOrCorrupt)
-        } finally {
-            key.fill(0)
-        }
+    private fun decryptToObject(raw: String, secret: CharArray) =
+        contents.parseObject(String(envelopes.decrypt(raw, secret), Charsets.UTF_8))
 
-        val parsed = runCatching {
-            json.decodeFromString(BackupFile.serializer(), String(plaintext, Charsets.UTF_8))
-        }.getOrElse { fail(ImportError.Malformed(it.message ?: "Unreadable backup contents")) }
-        if (parsed.schemaVersion !in BackupFile.SUPPORTED_VERSIONS) {
-            fail(ImportError.UnsupportedVersion(parsed.schemaVersion))
-        }
-        return parsed
+    fun toEntities(file: BackupFile): BackupEntities {
+        val categories = resolveCategories(file)
+        val resolvedTags = resolveTags(file.tags, categories.mapTo(HashSet()) { it.id })
+        return BackupEntities(
+            schemaVersion = file.schemaVersion,
+            scales = file.scales.map { it.toEntity() },
+            windows = file.promptWindows.map { it.toEntity() },
+            tags = resolvedTags.tags,
+            tagCategories = categories,
+            entries = file.entries.map { e -> toBundle(e, resolvedTags.replacedIds) },
+        )
     }
 
-    private fun decodeField(value: String, fieldName: String): ByteArray =
-        runCatching { Base64.decode(value, Base64.NO_WRAP) }.getOrNull()
-            ?: fail(ImportError.Malformed("Backup envelope $fieldName is malformed"))
+    private fun toBundle(e: EntryDto, replacedTagIds: Map<Long, Long>): EntryBundle {
+        val entry = Entry(
+            id = e.id,
+            recordedAt = Instant.parse(e.recordedAt),
+            slot = PromptSlot.valueOf(e.slot),
+            promptWindowId = e.promptWindowId,
+            note = e.note,
+        )
+        val values = e.values.map { v ->
+            EntryValue(entryId = e.id, scaleId = v.scaleId, value = v.value)
+        }
+        // A tag merged away on import is replaced by its survivor; distinct() drops
+        // the duplicate link when the entry already carried both.
+        val tagIds = e.tagIds.map { replacedTagIds[it] ?: it }.distinct()
+        return EntryBundle(entry = entry, values = values, tagIds = tagIds)
+    }
 
-    private fun fail(error: ImportError): Nothing = throw BackupImportException(error)
-
-    fun toEntities(file: BackupFile): BackupEntities = BackupEntities(
-        schemaVersion = file.schemaVersion,
-        scales = file.scales.map(::fromDto),
-        windows = file.promptWindows.map(::fromDto),
-        tags = file.tags.mapNotNull(::fromDto),
-        entries = file.entries.map { e ->
-            val entry = Entry(
-                id = e.id,
-                recordedAt = Instant.parse(e.recordedAt),
-                slot = PromptSlot.valueOf(e.slot),
-                promptWindowId = e.promptWindowId,
-                note = e.note,
-            )
-            val values = e.values.map { v ->
-                EntryValue(entryId = e.id, scaleId = v.scaleId, value = v.value)
-            }
-            EntryBundle(entry = entry, values = values, tagIds = e.tagIds)
-        },
-    )
-
-    private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
+    private fun appVersion(): String =
+        runCatching { BuildConfig.VERSION_NAME }.getOrDefault("unknown")
 
     private fun toDto(s: Scale) = ScaleDto(
         id = s.id, name = s.name, minValue = s.minValue, maxValue = s.maxValue,
         step = s.step, colorArgb = s.colorArgb, isBuiltIn = s.isBuiltIn,
         archived = s.archived, sortOrder = s.sortOrder, inverted = s.inverted,
-        defaultValue = s.defaultValue,
+        defaultValue = s.defaultValue, oncePerDay = s.oncePerDay,
     )
 
     private fun toDto(w: PromptWindow) = PromptWindowDto(
@@ -163,27 +146,12 @@ class BackupSerializer @Inject constructor(
     )
 
     private fun toDto(t: Tag) = TagDto(
-        id = t.id, name = t.name, category = t.category.name, sortOrder = t.sortOrder,
+        id = t.id, name = t.name, category = t.categoryId, sortOrder = t.sortOrder,
+        columnIndex = t.columnIndex,
     )
 
-    private fun fromDto(s: ScaleDto) = Scale(
-        id = s.id, name = s.name, minValue = s.minValue, maxValue = s.maxValue,
-        step = s.step, colorArgb = s.colorArgb, isBuiltIn = s.isBuiltIn,
-        archived = s.archived, sortOrder = s.sortOrder, inverted = s.inverted,
-        defaultValue = s.defaultValue,
-    )
-
-    private fun fromDto(w: PromptWindowDto) = PromptWindow(
-        id = w.id, label = w.label, slot = PromptSlot.valueOf(w.slot),
-        startTime = LocalTime.parse(w.startTime), endTime = LocalTime.parse(w.endTime),
-        enabled = w.enabled,
-    )
-
-    /** Returns null for unknown categories so a hand-edited file cannot abort the import. */
-    private fun fromDto(t: TagDto): Tag? {
-        val category = runCatching { TagCategory.valueOf(t.category) }.getOrNull() ?: return null
-        return Tag(id = t.id, name = t.name, category = category, sortOrder = t.sortOrder)
-    }
+    private fun toDto(c: TagCategory) =
+        TagCategoryDto(id = c.id, label = c.label, sortOrder = c.sortOrder)
 }
 
 data class BackupEntities(
@@ -192,6 +160,7 @@ data class BackupEntities(
     val windows: List<PromptWindow>,
     val tags: List<Tag>,
     val entries: List<EntryBundle>,
+    val tagCategories: List<TagCategory>,
 )
 
 data class EntryBundle(

@@ -8,5 +8,9 @@
     <locale android:name="en" />
     <locale android:name="es" />
     <locale android:name="de" />
+    <locale android:name="uk" />
+    <locale android:name="ru" />
+    <locale android:name="pl" />
+    <locale android:name="sv" />
     <locale android:name="hi" />
 </locale-config>

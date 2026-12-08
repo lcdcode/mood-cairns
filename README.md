@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="https://github.com/lcdcode/mood-cairns/blob/main/media/ic_launcher_round_512.png" alt="Mood Cairns icon: a stacked cairn of colorful round stones topped by a smiling brown stone" height="300" width="300">
+  <img src="media/ic_launcher_round_512.png" alt="Mood Cairns icon: a stacked cairn of colorful round stones topped by a smiling brown stone" height="300" width="300">
   <br>
   <img src="https://img.shields.io/github/downloads/lcdcode/mood-cairns/total?label=Downloads&style=for-the-badge&color=aac7ff&labelColor=0a305f">
   <br>
@@ -42,11 +42,14 @@ For more information, see [AI-DECLARATION.md](AI-DECLARATION.md)
   passphrase you choose (minimum 8 characters) with PBKDF2-HMAC-SHA256 (600k
   iterations) and a fresh per-backup salt embedded in the envelope, so any
   install — including a fresh one — can decrypt with the same passphrase.
-  Backups from older versions, which were encrypted with the device PIN, still
+  Backups from older versions, which were encrypted with the app PIN, still
   import — just enter that PIN as the passphrase. Drop a file manager or
   Syncthing on that folder if you want off-device copies.
 - **PIN + biometric lock.** PIN-gated app entry, with optional biometric
-  unlock. PIN is hashed (PBKDF2, 600k iterations) before being stored.
+  unlock. The PIN is hashed (PBKDF2, 600k iterations) before being stored, and
+  the database key is wrapped under a key derived from it. Biometric unlock uses
+  a hardware-backed Android Keystore key that requires a strong (Class 3)
+  biometric for every unlock.
 
 ## Privacy contract
 
@@ -72,9 +75,9 @@ of the built-in scales and tags, comes from Android string resources, and dates,
 times, and numbers follow each language's conventions. The language can be set in
 Settings → Language, or on first launch, independently of the phone's language.
 
-The app currently ships in English, Spanish, and German. Translations are welcome as
-pull requests; [TRANSLATING.md](TRANSLATING.md) explains how, and partial translations
-are fine.
+In addition to English, the app currently ships in German, Polish, Russian, Spanish, Swedish, and Ukrainian.
+Translations are welcome as pull requests; [TRANSLATING.md](TRANSLATING.md) explains how, 
+and partial translations are fine.
 
 ## Contact
 
@@ -88,6 +91,7 @@ Just open an issue and I will usually respond within 3 business days.
   AlarmManager for the actual prompt fires (WorkManager's delayed work isn't
   reliable enough under Doze)
 - Vico for charts
+- commonmark-java for parsing journal Markdown (rendered by the app's own Compose code)
 - AndroidX Security Crypto (`EncryptedSharedPreferences`) for PIN material
 - `kotlinx.serialization` for the backup JSON envelope
 
@@ -122,7 +126,8 @@ app/build/outputs/apk/debug/mood-cairns-x.x.x-debug.apk
 This is what's used for personal-use installs — it's signed with the standard
 debug keystore but installs under the real `com.lcdcode.moodcairns` application id.
 
-**NOTE:** If using your own build, you will need to uninstall any other version first - YOU WILL LOSE ANY DATA YOU HAVE LOGGED ALREADY.
+**NOTE:** If using your own build, you will need to uninstall any other version first - 
+      YOU WILL LOSE ANY DATA YOU HAVE LOGGED ALREADY, so back up first.
 
 ### Useful Gradle tasks
 
@@ -152,23 +157,35 @@ app/src/main/java/com/moodcairns/
 
 <div align="center">
 
-  <img src="https://github.com/lcdcode/mood-cairns/blob/main/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Mood Cairns screenshot 1 - Entry screen with Mood scales" width="400">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Mood Cairns screenshot 1 - Entry screen with Mood scales" width="400">
   <br>
-  <img src="https://github.com/lcdcode/mood-cairns/blob/main/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Mood Cairns screenshot 2 - Top of Charts screen with chart type selectors" width="400">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Mood Cairns screenshot 2 - Top of Charts screen with chart type selectors" width="400">
   <br>
-  <img src="https://github.com/lcdcode/mood-cairns/blob/main/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Mood Cairns screenshot 3 - Scrolled-down Charts screen showing chart key" width="400">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Mood Cairns screenshot 3 - Scrolled-down Charts screen showing chart key" width="400">
   <br>
-  <img src="https://github.com/lcdcode/mood-cairns/blob/main/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Mood Cairns screenshot 4 - Bottom of Entry screen showing Tags" width="400">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Mood Cairns screenshot 4 - Bottom of Entry screen showing Tags" width="400">
   <br>
-  <img src="https://github.com/lcdcode/mood-cairns/blob/main/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Mood Cairns screenshot 5 - History screen showing latest entries" width="400">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Mood Cairns screenshot 5 - History screen showing latest entries" width="400">
   <br>
-  <img src="https://github.com/lcdcode/mood-cairns/blob/main/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Mood Cairns screenshot 6 - Tags edit screen with reordering handles" width="400">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Mood Cairns screenshot 6 - Tags edit screen with reordering handles" width="400">
   <br>
-  <img src="https://github.com/lcdcode/mood-cairns/blob/main/fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" alt="Mood Cairns screenshot 7 - Main menu screen" width="400">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" alt="Mood Cairns screenshot 7 - Main menu screen" width="400">
   <br>
 
 </div>
 
 ## License
 
-GPL-3.0-only — see [LICENSE](LICENSE).
+Copyright (C) 2026 lcdcode
+
+Mood Cairns is free software: you can redistribute it and/or modify it under the terms 
+of the GNU General Public License as published by the Free Software Foundation, either 
+version 3 of the License, or (at your option) any later version. It is distributed 
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or 
+FITNESS FOR A PARTICULAR PURPOSE.
+
+See LICENSE for details.
+
+Bundled third-party components and their licenses are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), which is also shown in the app under
+About > Open-source licenses.
