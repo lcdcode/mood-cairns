@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -87,6 +88,7 @@ import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.cartesian.rememberVicoZoomState
 import com.patrykandpatrick.vico.compose.common.component.rememberShapeComponent
 import com.patrykandpatrick.vico.compose.common.fill
+import com.patrykandpatrick.vico.core.common.shader.ShaderProvider
 import com.patrykandpatrick.vico.core.common.shape.CorneredShape
 import com.patrykandpatrick.vico.core.cartesian.Zoom
 import com.patrykandpatrick.vico.core.cartesian.axis.HorizontalAxis
@@ -116,6 +118,7 @@ private const val HOURLY_CARD_PAGE_SIZE = 10
 
 /** Diameter of a once-per-day scale's dots; big enough to stand out on top of its line. */
 private const val POINT_SERIES_DOT_DP = 8f
+private const val AREA_FILL_START_ALPHA = 0.5f
 
 // One major x step per hour on both axes. Kept as stable instances because
 // rememberCartesianChart keys on them.
@@ -647,10 +650,12 @@ private fun ChartArea(
                     // at minX (start date) and maxX (end date) aren't drawn
                     // centered on the chart's clip edge, which would cut their
                     // markers in half.
-                    layerPadding = cartesianLayerPadding(
-                        unscalableStart = 8.dp,
-                        unscalableEnd = 8.dp,
-                    ),
+                    layerPadding = {
+                        cartesianLayerPadding(
+                            unscalableStart = 8.dp,
+                            unscalableEnd = 8.dp,
+                        )
+                    },
                     getXStep = if (isHourly) HOUR_AXIS_X_STEP else MINUTE_AXIS_X_STEP,
                 ),
                 modelProducer = modelProducer,
@@ -986,25 +991,39 @@ private fun HelpEntry(term: String, explanation: String) {
 }
 
 /**
- * A shaded line, or for [dotted] a line with a dot per value and no shading under it
- * (Vico shades by default), which marks each day's single value.
+ * A shaded line with straight segments, or for [dotted] a line with a dot per value and no
+ * shading, which marks each day's single value. Straight segments (Vico's default) never
+ * overshoot a scale's range the way curves can, so the chart only shows logged values.
  */
 @Composable
 private fun rememberLine(color: Color, dotted: Boolean): LineCartesianLayer.Line {
     val dot = rememberShapeComponent(fill = fill(color), shape = CorneredShape.Pill)
     return remember(color, dotted, dot) {
+        val lineFill = LineCartesianLayer.LineFill.single(fill(color))
         if (dotted) {
             LineCartesianLayer.Line(
-                fill = LineCartesianLayer.LineFill.single(fill(color)),
-                areaFill = null,
+                fill = lineFill,
                 pointProvider = LineCartesianLayer.PointProvider.single(
                     LineCartesianLayer.Point(dot, sizeDp = POINT_SERIES_DOT_DP),
                 ),
             )
         } else {
-            LineCartesianLayer.Line(fill = LineCartesianLayer.LineFill.single(fill(color)))
+            LineCartesianLayer.Line(fill = lineFill, areaFill = gradientAreaFill(color))
         }
     }
+}
+
+/**
+ * The shading Vico 2.0.0-beta.3 drew by default (Vico 2.2 has none): the line color
+ * fading from [AREA_FILL_START_ALPHA] to clear toward y = 0, mirrored for values below zero.
+ */
+private fun gradientAreaFill(color: Color): LineCartesianLayer.AreaFill {
+    val shaded = color.copy(alpha = AREA_FILL_START_ALPHA).toArgb()
+    val clear = color.copy(alpha = 0f).toArgb()
+    return LineCartesianLayer.AreaFill.double(
+        topFill = fill(ShaderProvider.verticalGradient(shaded, clear)),
+        bottomFill = fill(ShaderProvider.verticalGradient(clear, shaded)),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

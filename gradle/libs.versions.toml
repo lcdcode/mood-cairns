@@ -23,7 +23,8 @@ room = "2.6.1"
 workManager = "2.10.5"
 dataStore = "1.1.1"
 biometric = "1.2.0-alpha05"
-vico = "2.0.0-beta.3"
+# Newest Vico whose Kotlin metadata (2.1) Kotlin 2.0.21 can read; 2.2.1+ needs Kotlin 2.2.
+vico = "2.2.0"
 securityCrypto = "1.1.0"
 kotlinxSerialization = "1.7.3"
 reorderable = "2.4.3"
@@ -63,7 +64,6 @@ androidx-biometric = { group = "androidx.biometric", name = "biometric-ktx", ver
 androidx-security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "securityCrypto" }
 
 vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version.ref = "vico" }
-vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version.ref = "vico" }
 
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 
