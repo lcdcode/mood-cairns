@@ -1,5 +1,6 @@
 package com.lcdcode.moodcairns.ui.settings
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +15,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -36,7 +36,7 @@ fun BiometricUnlockRow(
     onEnrollmentFinished: () -> Unit,
     enrollment: BiometricEnrollmentViewModel = hiltViewModel(),
 ) {
-    val activity = LocalContext.current as? FragmentActivity
+    val activity = LocalActivity.current as? FragmentActivity
     val scope = rememberCoroutineScope()
     var enrolling by remember { mutableStateOf(false) }
     val available = activity != null && Biometrics.canAuthenticate(activity)

@@ -1,0 +1,6 @@
+New Features:
+- Hindi language translation
+Improvements:
+- Now targets/compiles with APK 35
+- Updated AndroidX and Jetpack Compose libraries
+- Release builds hardened for F-Droid reproducible builds

@@ -2,11 +2,13 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.artifacts.component.ComponentIdentifier
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.component.ModuleComponentSelector
 import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
@@ -73,23 +75,27 @@ ksp {
 
 android {
     namespace = "com.lcdcode.moodcairns"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.lcdcode.moodcairns"
         minSdk = 29
-        targetSdk = 34
-        versionCode = 14
-        versionName = "1.3.1"
+        targetSdk = 35
+        versionCode = 15
+        versionName = "1.3.2"
         buildConfigField("String", "THIRD_PARTY_NOTICES_ASSET", "\"$THIRD_PARTY_NOTICES_ASSET\"")
+        base.archivesName = "mood-cairns-$versionName"
+    }
+
+    androidResources {
         // Package only the languages the app ships. Library resources for other locales
-        // are stripped.
-        resourceConfigurations.addAll(supportedResourceLocales())
+        // are stripped. AGP passes these to aapt2 -c verbatim, so they must be resource
+        // qualifiers ("en-rXA", "b+zh+Hans"), not BCP-47 tags.
+        localeFilters += supportedResourceLocales()
         // en-XA pseudolocale (debug only, see isPseudoLocalesEnabled). Not ar-XB: listing
         // it also keeps every library's plain "ar" resources in release builds. Use the
         // "Force RTL layout direction" developer option for RTL checks instead.
-        resourceConfigurations.add(PSEUDO_LOCALE_ACCENTED)
-        base.archivesName = "mood-cairns-$versionName"
+        localeFilters += PSEUDO_LOCALE_ACCENTED
     }
 
     val releaseStoreFile = findProperty("MOOD_CAIRNS_STORE_FILE") as String?
@@ -165,6 +171,10 @@ android {
             "/META-INF/{AL2.0,LGPL2.1}",
             "/META-INF/DEPENDENCIES",
         )
+        // Never strip native libs: Termux has no NDK (so it can't strip), and a build
+        // machine that can would produce different .so bytes, breaking F-Droid
+        // reproducible builds. SQLCipher and the AndroidX libs ship pre-stripped.
+        jniLibs.keepDebugSymbols += "**/*.so"
     }
 }
 
@@ -178,15 +188,6 @@ tasks.withType<Test>().configureEach {
     inputs.file(rootProject.file(THIRD_PARTY_NOTICES_FILE))
         .withPathSensitivity(PathSensitivity.NONE)
         .withPropertyName("thirdPartyNotices")
-}
-
-configurations.all {
-    resolutionStrategy {
-        // Termux's aapt2 (build-tools 34) can't parse android-35 resources,
-        // so pin AndroidX libs to their last compileSdk-34-compatible releases.
-        force("androidx.core:core:1.13.1")
-        force("androidx.core:core-ktx:1.13.1")
-    }
 }
 
 dependencies {
@@ -229,7 +230,7 @@ dependencies {
 
     implementation(libs.reorderable)
 
-    // Pure-Java Markdown parser (BSD-2). No Android resources, so the compileSdk 34 cap is safe.
+    // Pure-Java Markdown parser (BSD-2). No Android resources.
     implementation(libs.commonmark)
     implementation(libs.commonmark.ext.gfm.tables)
     implementation(libs.commonmark.ext.gfm.strikethrough)
@@ -304,6 +305,68 @@ abstract class ThirdPartyNoticesAssetTask : DefaultTask() {
     }
 }
 
+// Walks a resolved dependency graph once and returns every external (Maven) module in it.
+object ResolvedGraph {
+    fun moduleComponents(root: ResolvedComponentResult): List<ResolvedComponentResult> {
+        val modules = mutableListOf<ResolvedComponentResult>()
+        val seen = mutableSetOf<ComponentIdentifier>()
+        val pending = ArrayDeque(listOf(root))
+        while (pending.isNotEmpty()) {
+            val component = pending.removeFirst()
+            if (!seen.add(component.id)) continue
+            if (component.id is ModuleComponentIdentifier) modules += component
+            component.dependencies.filterIsInstance<ResolvedDependencyResult>()
+                .forEach { pending.addLast(it.selected) }
+        }
+        return modules
+    }
+}
+
+// Annotation processors (Hilt, Room) generate code against internals of their runtime
+// library, so the runtime must resolve to exactly the processor's version. Gradle silently
+// picks the highest requested version, so a transitive dependency can pull the runtime
+// ahead of the processor (e.g. hilt-navigation 1.3.0 requests hilt-android 2.54).
+abstract class VerifyProcessorAlignmentTask : DefaultTask() {
+    // Maven group -> version that every module of that group must resolve to.
+    @get:Input
+    abstract val expectedGroupVersions: MapProperty<String, String>
+
+    @get:Input
+    abstract val rootComponent: Property<ResolvedComponentResult>
+
+    @TaskAction
+    fun verify() {
+        val expected = expectedGroupVersions.get()
+        val misaligned = ResolvedGraph.moduleComponents(rootComponent.get()).mapNotNull { module ->
+            val id = module.id as ModuleComponentIdentifier
+            val wanted = expected[id.group]
+            if (wanted == null || id.version == wanted) null else describe(module, id, wanted)
+        }
+        if (misaligned.isNotEmpty()) {
+            throw GradleException(
+                "Annotation processor/runtime version mismatch:\n" +
+                    misaligned.sorted().joinToString("\n") { "  - $it" } +
+                    "\nAlign the runtime with its processor (same catalog version), or keep " +
+                    "the requesting dependency at a release that does not raise it.",
+            )
+        }
+    }
+
+    private fun describe(
+        module: ResolvedComponentResult,
+        id: ModuleComponentIdentifier,
+        wanted: String,
+    ): String {
+        val requesters = module.dependents
+            .filter { (it.requested as? ModuleComponentSelector)?.version == id.version }
+            .map { it.from.moduleVersion?.let { from -> "$from" } ?: it.from.id.displayName }
+            .sorted()
+        val by = if (requesters.isEmpty()) "see dependencyInsight" else requesters.joinToString()
+        return "${id.group}:${id.module} resolved to ${id.version}, expected $wanted " +
+            "(requested by $by)"
+    }
+}
+
 // Compliance ratchet: every Maven group on the runtime classpath must be listed on a
 // "Maven groups:" line in THIRD_PARTY_NOTICES.md. A pattern ending in ".*" also covers
 // subgroups (`androidx.*` covers androidx.core).
@@ -322,7 +385,10 @@ abstract class VerifyThirdPartyNoticesTask : DefaultTask() {
             .flatMap { line ->
                 BACKTICKED.findAll(line.substringAfter(GROUPS_MARKER)).map { it.groupValues[1] }
             }
-        val uncovered = runtimeGroups().filterNot { group -> patterns.any { covers(it, group) } }
+        val runtimeGroups = ResolvedGraph.moduleComponents(rootComponent.get())
+            .map { (it.id as ModuleComponentIdentifier).group }
+            .toSet()
+        val uncovered = runtimeGroups.filterNot { group -> patterns.any { covers(it, group) } }
         if (uncovered.isNotEmpty()) {
             throw GradleException(
                 "THIRD_PARTY_NOTICES.md does not cover runtime dependency group(s): " +
@@ -330,20 +396,6 @@ abstract class VerifyThirdPartyNoticesTask : DefaultTask() {
                     "\"$GROUPS_MARKER\" entry, before shipping.",
             )
         }
-    }
-
-    private fun runtimeGroups(): Set<String> {
-        val groups = mutableSetOf<String>()
-        val seen = mutableSetOf<ComponentIdentifier>()
-        val pending = ArrayDeque(listOf(rootComponent.get()))
-        while (pending.isNotEmpty()) {
-            val component = pending.removeFirst()
-            if (!seen.add(component.id)) continue
-            (component.id as? ModuleComponentIdentifier)?.let { groups += it.group }
-            component.dependencies.filterIsInstance<ResolvedDependencyResult>()
-                .forEach { pending.addLast(it.selected) }
-        }
-        return groups
     }
 
     private fun covers(pattern: String, group: String): Boolean =
@@ -376,6 +428,17 @@ androidComponents {
                 notices.set(noticesFile)
                 rootComponent.set(variant.runtimeConfiguration.incoming.resolutionResult.rootComponent)
             }
+        val verifyAlignmentTask =
+            tasks.register<VerifyProcessorAlignmentTask>("verifyProcessorAlignment$capitalized") {
+                // Each runtime shares its catalog version with its KSP processor.
+                expectedGroupVersions.set(
+                    mapOf(
+                        "com.google.dagger" to libs.versions.hilt.get(),
+                        "androidx.room" to libs.versions.room.get(),
+                    ),
+                )
+                rootComponent.set(variant.runtimeConfiguration.incoming.resolutionResult.rootComponent)
+            }
         val noticesAssetTask =
             tasks.register<ThirdPartyNoticesAssetTask>("thirdPartyNoticesAsset$capitalized") {
                 notices.set(noticesFile)
@@ -387,7 +450,7 @@ androidComponents {
         )
         afterEvaluate {
             tasks.named("assemble$capitalized").configure {
-                dependsOn(verifyTask, verifyNoticesTask)
+                dependsOn(verifyTask, verifyNoticesTask, verifyAlignmentTask)
             }
         }
     }
