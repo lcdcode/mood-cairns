@@ -1,5 +1,6 @@
 package com.lcdcode.moodcairns.ui.lock
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -10,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun BiometricOfferHost(viewModel: BiometricEnrollmentViewModel = hiltViewModel()) {
     val offer by viewModel.offer.collectAsStateWithLifecycle()
-    val activity = LocalContext.current as? FragmentActivity ?: return
+    val activity = LocalActivity.current as? FragmentActivity ?: return
     val current = offer ?: return
     val scope = rememberCoroutineScope()
     var enrolling by remember { mutableStateOf(false) }

@@ -184,15 +184,6 @@ tasks.withType<Test>().configureEach {
         .withPropertyName("thirdPartyNotices")
 }
 
-configurations.all {
-    resolutionStrategy {
-        // Legacy pin from the compileSdk 34 era (old Termux aapt2 2.19 could not
-        // parse android-35 resources). Kept only until the dependency upgrade step.
-        force("androidx.core:core:1.13.1")
-        force("androidx.core:core-ktx:1.13.1")
-    }
-}
-
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
