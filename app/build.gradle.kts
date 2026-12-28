@@ -165,6 +165,10 @@ android {
             "/META-INF/{AL2.0,LGPL2.1}",
             "/META-INF/DEPENDENCIES",
         )
+        // Never strip native libs: Termux has no NDK (so it can't strip), and a build
+        // machine that can would produce different .so bytes, breaking F-Droid
+        // reproducible builds. SQLCipher and the AndroidX libs ship pre-stripped.
+        jniLibs.keepDebugSymbols += "**/*.so"
     }
 }
 
