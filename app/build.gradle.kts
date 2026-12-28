@@ -73,7 +73,7 @@ ksp {
 
 android {
     namespace = "com.lcdcode.moodcairns"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.lcdcode.moodcairns"
@@ -182,8 +182,8 @@ tasks.withType<Test>().configureEach {
 
 configurations.all {
     resolutionStrategy {
-        // Termux's aapt2 (build-tools 34) can't parse android-35 resources,
-        // so pin AndroidX libs to their last compileSdk-34-compatible releases.
+        // Legacy pin from the compileSdk 34 era (old Termux aapt2 2.19 could not
+        // parse android-35 resources). Kept only until the dependency upgrade step.
         force("androidx.core:core:1.13.1")
         force("androidx.core:core-ktx:1.13.1")
     }
@@ -229,7 +229,7 @@ dependencies {
 
     implementation(libs.reorderable)
 
-    // Pure-Java Markdown parser (BSD-2). No Android resources, so the compileSdk 34 cap is safe.
+    // Pure-Java Markdown parser (BSD-2). No Android resources.
     implementation(libs.commonmark)
     implementation(libs.commonmark.ext.gfm.tables)
     implementation(libs.commonmark.ext.gfm.strikethrough)
