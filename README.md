@@ -15,9 +15,9 @@ A private, fully offline Android mood tracker. Log how you're feeling against yo
 
 ## Notes about SDK and Methodology
 
-This project was built targeting Android SDK 34 as it was developed as a proof of concept to *write, compile, and install all on-device using Termux.* I wanted the challenge of a self-contained mobile development platform.
+This project was developed as a proof of concept to *write, compile, and install all on-device using Termux.* I wanted the challenge of a self-contained mobile development platform.
 
-Termux aapt2 version does not yet support SDK 35 but this is a work in progress.
+It targets Android SDK 35 and is still built entirely on-device, using Termux's native aapt2. Release builds are reproducible: a clean Termux build is byte-identical to a desktop Linux build.
 
 ## AI Declaration
 
