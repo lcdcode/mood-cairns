@@ -12,6 +12,8 @@ appcompat = "1.7.0"
 # Compose UI 1.11.3, material3 1.4.0.
 composeBom = "2026.06.00"
 navigationCompose = "2.9.8"
+# hilt and room each drive runtime + KSP processor (+ plugin) from one version;
+# verifyProcessorAlignment fails the build if a dependency pulls a runtime elsewhere.
 hilt = "2.52"
 # 1.3.0 pulls hilt-android 2.54 (runtime/compiler mismatch) and moves hiltViewModel();
 # upgrade together with Hilt, KSP and Kotlin.
