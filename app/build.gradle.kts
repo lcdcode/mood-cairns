@@ -84,14 +84,18 @@ android {
         versionCode = 14
         versionName = "1.3.1"
         buildConfigField("String", "THIRD_PARTY_NOTICES_ASSET", "\"$THIRD_PARTY_NOTICES_ASSET\"")
+        base.archivesName = "mood-cairns-$versionName"
+    }
+
+    androidResources {
         // Package only the languages the app ships. Library resources for other locales
-        // are stripped.
-        resourceConfigurations.addAll(supportedResourceLocales())
+        // are stripped. AGP passes these to aapt2 -c verbatim, so they must be resource
+        // qualifiers ("en-rXA", "b+zh+Hans"), not BCP-47 tags.
+        localeFilters += supportedResourceLocales()
         // en-XA pseudolocale (debug only, see isPseudoLocalesEnabled). Not ar-XB: listing
         // it also keeps every library's plain "ar" resources in release builds. Use the
         // "Force RTL layout direction" developer option for RTL checks instead.
-        resourceConfigurations.add(PSEUDO_LOCALE_ACCENTED)
-        base.archivesName = "mood-cairns-$versionName"
+        localeFilters += PSEUDO_LOCALE_ACCENTED
     }
 
     val releaseStoreFile = findProperty("MOOD_CAIRNS_STORE_FILE") as String?
