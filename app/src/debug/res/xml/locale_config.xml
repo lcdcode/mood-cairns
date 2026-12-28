@@ -13,5 +13,6 @@
     <locale android:name="ru" />
     <locale android:name="pl" />
     <locale android:name="sv" />
+    <locale android:name="hi" />
     <locale android:name="en-XA" />
 </locale-config>
