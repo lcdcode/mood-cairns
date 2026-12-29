@@ -41,7 +41,7 @@ internal class SteppedLabelPlacer(
         maxLabelWidth: Float,
     ): List<Double> {
         // xSpacing is already scaled by the current zoom factor.
-        val pxPerUnit = context.horizontalDimensions.xSpacing / context.ranges.xStep.toFloat()
+        val pxPerUnit = context.layerDimensions.xSpacing / context.ranges.xStep.toFloat()
         val spacing = labelSpacing(spacings, pxPerUnit, maxLabelWidth * LABEL_GAP_FACTOR)
         return alignedLabelValues(
             spacing = spacing,

@@ -3,4 +3,5 @@ New Features:
 Improvements:
 - Now targets/compiles with API 35
 - Updated AndroidX and Jetpack Compose libraries
+- Charts: smoother updates on some devices, straighter lines
 - Release builds hardened for F-Droid reproducible builds
